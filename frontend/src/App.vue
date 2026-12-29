@@ -77,6 +77,7 @@ async function askAI() {
   <main>
     <h1>用户管理</h1>
     <p>在此维护用户信息</p>
+    <p class="hint">支持新增、编辑和删除用户，数据实时保存到 MySQL。</p>
     <p v-if="error" role="alert">{{ error }}</p>
 
     <section v-if="!token">
@@ -123,6 +124,7 @@ async function askAI() {
 </template>
 
 <style scoped>
+.hint { color: #666; font-size: 0.9rem; }
 main { max-width: 850px; margin: 2rem auto; font-family: sans-serif; }
 form { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1rem; }
 table { border-collapse: collapse; width: 100%; }
