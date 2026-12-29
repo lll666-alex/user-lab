@@ -77,7 +77,7 @@ async function askAI() {
   <main>
     <h1>用户管理</h1>
     <p>在此维护用户信息</p>
-    <p class="hint">支持新增、编辑和删除用户，数据实时保存到 MySQL。</p>
+    <p class="hint">支持新增、编辑和删除用户，数据实时保存到 MySQL 数据库。</p>
     <p v-if="error" role="alert">{{ error }}</p>
 
     <section v-if="!token">
