@@ -5,12 +5,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class RagService {
     public record Chunk(String id, String text, double score) {}
 
     private static final int DIM = 512;
+    private static final Logger log = LoggerFactory.getLogger(RagService.class);
 
     private double[] vector(String text) {
         String s = text.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
@@ -43,6 +46,7 @@ public class RagService {
             String p = parts[i].trim();
             if (p.isEmpty()) continue;
             double score = cosine(q, vector(p));
+            log.info("检索片段 S{} 相似度={}", i + 1, String.format(java.util.Locale.ROOT, "%.4f", score));
             if (score > 0) result.add(new Chunk("S" + (i + 1), p, score));
         }
         result.sort(Comparator.comparingDouble(Chunk::score).reversed());
