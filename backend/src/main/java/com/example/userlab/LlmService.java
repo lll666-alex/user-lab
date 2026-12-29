@@ -8,10 +8,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class LlmService {
     public record Answer(String answer, List<String> sources) {}
+
+    private static final Logger log = LoggerFactory.getLogger(LlmService.class);
 
     private final RagService rag;
     private final ObjectMapper json;
@@ -51,7 +55,10 @@ public class LlmService {
                 .timeout(Duration.ofSeconds(30)).header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + apiKey)
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload))).build();
+        log.info("调用模型 model={} url={} 资料片段={} 个", model, url, chunks.size());
+        long start = System.currentTimeMillis();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        log.info("模型响应 status={} 耗时={} ms", response.statusCode(), System.currentTimeMillis() - start);
         if (response.statusCode() < 200 || response.statusCode() >= 300)
             throw new IllegalStateException("模型服务返回非成功状态");
         JsonNode content = json.readTree(response.body()).path("choices").path(0)
