@@ -15,6 +15,10 @@ const users = ref([])
 const form = ref({ name: '', email: '' })
 const editingId = ref(null)
 const error = ref('')
+const question = ref('')
+const answer = ref('')
+const sources = ref([])
+const asking = ref(false)
 
 function reset() { editingId.value = null; form.value = { name: '', email: '' } }
 function showError(e) { error.value = `请求失败：${e.response?.status ?? '网络错误'}，请检查输入和服务状态` }
@@ -27,7 +31,10 @@ async function login() {
     await load()
   } catch (e) { showError(e) }
 }
-function logout() { token.value = ''; users.value = []; reset(); error.value = '' }
+function logout() {
+  token.value = ''; users.value = []; reset(); error.value = ''
+  question.value = ''; answer.value = ''; sources.value = []
+}
 
 async function load() {
   try { users.value = (await api.get('/users')).data; error.value = '' }
@@ -51,6 +58,18 @@ async function remove(id) {
     if (editingId.value === id) reset()
     await load()
   } catch (e) { showError(e) }
+}
+
+async function askAI() {
+  if (!question.value.trim() || asking.value) return
+  asking.value = true; answer.value = ''; sources.value = []; error.value = ''
+  try {
+    const r = await axios.post('http://localhost:8080/api/ai/ask',
+      { question: question.value },
+      { headers: { Authorization: `Bearer ${token.value}` } })
+    answer.value = r.data.answer; sources.value = r.data.sources
+  } catch (e) { showError(e) }
+  finally { asking.value = false }
 }
 </script>
 
@@ -89,6 +108,16 @@ async function remove(id) {
           </tr>
         </tbody>
       </table>
+    </section>
+
+    <section v-if="token">
+      <h2>学习搭子</h2>
+      <form @submit.prevent="askAI">
+        <label>课程问题 <input v-model.trim="question" maxlength="500" required></label>
+        <button type="submit" :disabled="asking">{{ asking ? '正在回答' : '提问' }}</button>
+      </form>
+      <p v-if="answer">{{ answer }}</p>
+      <p v-if="sources.length">检索片段：{{ sources.join(', ') }}</p>
     </section>
   </main>
 </template>
